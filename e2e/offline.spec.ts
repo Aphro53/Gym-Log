@@ -57,7 +57,8 @@ test('an update waits for the session to end, then installs on request with all 
   expect(await mark()).toBe('same page');
 
   await page.getByRole('button', { name: 'Update' }).tap();
-  await expect.poll(mark).toBeUndefined();
+  // Unlike a poll with evaluate, this survives the reload it is waiting for.
+  await page.waitForFunction(() => !('mark' in window));
   await expect(page.getByRole('button', { name: /^Push A/ })).toContainText('today');
   await expect(prompt).toHaveCount(0);
   await app.openTab('History');
